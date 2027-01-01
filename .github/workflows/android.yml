@@ -95,7 +95,7 @@ jobs:
       - name: Upload Debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: app-debug
+          name: JG-Launcher-V3.1-APK
           path: out/app-debug-full.apk
 
       - name: Upload Debug APK (No runtime)
@@ -118,6 +118,7 @@ jobs:
             out/MojoLauncher-release.apk
 
       - name: Upload AAB
+        if: github.repository_owner == 'MojoLauncher' && github.ref_name == 'v3_openjdk'
         uses: actions/upload-artifact@v4
         with:
           name: app-release-aab

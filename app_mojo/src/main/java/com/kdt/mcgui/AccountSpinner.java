@@ -331,8 +331,10 @@ public class AccountSpinner extends AppCompatSpinner implements LoginListener, A
             BitmapDrawable accountHead = mSkinHeadCache.get(headCacheHash);
             if (accountHead == null){
                 Bitmap accountSkinFace = account.getSkinFace();
-                accountHead = new BitmapDrawable(resources, accountSkinFace);
-                mSkinHeadCache.put(headCacheHash, accountHead);
+                if (accountSkinFace != null) {
+                    accountHead = new BitmapDrawable(resources, accountSkinFace);
+                    mSkinHeadCache.put(headCacheHash, accountHead);
+                }
             }
 
             textview.setText(account.username);

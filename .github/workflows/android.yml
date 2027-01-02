@@ -1,4 +1,4 @@
-name: Android CI
+name: JG Launcher V3.1 Build
 
 on:
   push:
@@ -15,6 +15,7 @@ permissions:
 
 jobs:
   build:
+    name: Build JG Launcher V3.1 APK
     runs-on: ubuntu-22.04
     env:
       UPLOAD_KEYSTORE_PASSWORD: ${{ secrets.UPLOAD_NEXT_KEYSTORE_PASSWORD }}

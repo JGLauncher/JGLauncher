@@ -2,6 +2,9 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <!-- App name part -->
     <string name="app_short_name">JG Launcher V3.1</string>
+    <string name="main_skin_manager">Skin Manager (Import PNG)</string>
+    <string name="skin_import_success">Skin saved to this account</string>
+    <string name="skin_import_select_account">Select an account first</string>
 
     <!-- Action bar part -->
 

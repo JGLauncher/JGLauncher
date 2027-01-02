@@ -5,6 +5,7 @@ import static git.artdeell.mojo.Tools.shareLog;
 
 import android.content.Context;
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
@@ -20,6 +21,8 @@ import com.kdt.mcgui.ProgressLayout;
 import com.kdt.mcgui.mcVersionSpinner;
 
 import git.artdeell.mojo.CustomControlsActivity;
+import git.artdeell.mojo.authenticator.accounts.Account;
+import git.artdeell.mojo.authenticator.accounts.Accounts;
 import git.artdeell.mojo.R;
 
 import git.artdeell.mojo.Tools;
@@ -31,11 +34,16 @@ import git.artdeell.mojo.instances.Instances;
 import git.artdeell.mojo.utils.FileUtils;
 
 import java.io.File;
+import java.io.InputStream;
+import java.io.IOException;
 
 public class MainMenuFragment extends Fragment {
     public static final String TAG = "MainMenuFragment";
 
     private mcVersionSpinner mVersionSpinner;
+
+    private final ActivityResultLauncher<Object> mSkinPickerLauncher =
+            registerForActivityResult(new OpenDocumentWithExtension("png"), this::importSkin);
 
     private final ActivityResultLauncher<Object> mModInstallerLauncher =
             registerForActivityResult(new OpenDocumentWithExtension("jar"), (data)->{
@@ -54,6 +62,7 @@ public class MainMenuFragment extends Fragment {
         Button mInstallJarButton = view.findViewById(R.id.install_jar_button);
         Button mShareLogsButton = view.findViewById(R.id.share_logs_button);
         Button mOpenDirectoryButton = view.findViewById(R.id.open_files_button);
+        Button mSkinManagerButton = view.findViewById(R.id.skin_manager_button);
 
         ImageButton mEditProfileButton = view.findViewById(R.id.edit_profile_button);
         Button mPlayButton = view.findViewById(R.id.play_button);
@@ -70,12 +79,30 @@ public class MainMenuFragment extends Fragment {
         mShareLogsButton.setOnClickListener((v) -> shareLog(requireContext()));
 
         mOpenDirectoryButton.setOnClickListener((v)-> openGameDirectory(v.getContext()));
+        mSkinManagerButton.setOnClickListener(v -> mSkinPickerLauncher.launch(null));
 
 
         mNewsButton.setOnLongClickListener((v)->{
             Tools.swapFragment(requireActivity(), GamepadMapperFragment.class, GamepadMapperFragment.TAG, null);
             return true;
         });
+    }
+
+    private void importSkin(Uri uri) {
+        if (uri == null) return;
+        Account account = Accounts.getCurrent();
+        if (account == null) {
+            Toast.makeText(requireContext(), R.string.skin_import_select_account, Toast.LENGTH_LONG).show();
+            return;
+        }
+        try (InputStream input = requireContext().getContentResolver().openInputStream(uri)) {
+            if (input == null) throw new IOException("Cannot open selected PNG");
+            account.importSkin(input);
+            ExtraCore.setValue(ExtraConstants.REFRESH_ACCOUNT_SPINNER, true);
+            Toast.makeText(requireContext(), R.string.skin_import_success, Toast.LENGTH_LONG).show();
+        } catch (Exception e) {
+            Toast.makeText(requireContext(), e.getMessage() == null ? "Skin import failed" : e.getMessage(), Toast.LENGTH_LONG).show();
+        }
     }
 
     private void openGameDirectory(Context context) {

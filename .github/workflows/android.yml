@@ -1,10 +1,17 @@
 name: JG Launcher V3.1 Build
 
 on:
-  push:
   workflow_dispatch:
-  pull_request:
-    types: [labeled]
+    inputs:
+      build_variant:
+        description: "Choose which APK to build"
+        required: true
+        type: choice
+        default: both
+        options:
+          - both
+          - full
+          - noruntime
 
 env:
     CCACHE_NOHASHDIR: "true"
@@ -74,12 +81,14 @@ jobs:
           mv app_mojo/build/outputs/bundle/fullGplay/app_mojo-full-gplay.aab out/app-gplay.aab
 
       - name: Build Debug .apk
+        if: inputs.build_variant == 'both' || inputs.build_variant == 'full'
         run: |
           # Build the launcher
           gradle :app_mojo:assembleFullDebug
           mv app_mojo/build/outputs/apk/full/debug/app_mojo-full-debug.apk out/app-debug-full.apk
 
       - name: Build Debug .apk (No runtime)
+        if: inputs.build_variant == 'both' || inputs.build_variant == 'noruntime'
         run: |
           gradle :app_mojo:assembleNoruntimeDebug
           mv app_mojo/build/outputs/apk/noruntime/debug/app_mojo-noruntime-debug.apk out/app-debug-noruntime.apk
@@ -90,16 +99,18 @@ jobs:
           mv app_mojo/build/outputs/apk/full/pubRelease/app_mojo-full-pubRelease.apk out/MojoLauncher-release.apk
       - name: Gen md5sums
         run: |
-          md5sum out/app-debug-full.apk > out/app-debug-full.md5
-          md5sum out/app-debug-noruntime.apk > out/app-debug-noruntime.md5
+          if [ -f out/app-debug-full.apk ]; then md5sum out/app-debug-full.apk > out/app-debug-full.md5; fi
+          if [ -f out/app-debug-noruntime.apk ]; then md5sum out/app-debug-noruntime.apk > out/app-debug-noruntime.md5; fi
 
       - name: Upload Debug APK
+        if: inputs.build_variant == 'both' || inputs.build_variant == 'full'
         uses: actions/upload-artifact@v4
         with:
           name: JG-Launcher-V3.1-APK
           path: out/app-debug-full.apk
 
       - name: Upload Debug APK (No runtime)
+        if: inputs.build_variant == 'both' || inputs.build_variant == 'noruntime'
         uses: actions/upload-artifact@v4
         with:
           name: app-debug-noruntime

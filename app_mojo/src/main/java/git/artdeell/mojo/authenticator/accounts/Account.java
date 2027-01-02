@@ -120,7 +120,7 @@ public class Account {
             tempFile.delete();
             throw new IOException("Could not save skin");
         }
-        File faceFile = getSkinFaceFile();
+        File faceFile = getCustomSkinFaceFile();
         try (FileOutputStream output = new FileOutputStream(faceFile)) {
             face.compress(Bitmap.CompressFormat.WEBP, 90, output);
         } finally {
@@ -133,7 +133,7 @@ public class Account {
     public Bitmap getSkinFace(){
         File customSkinFile = getCustomSkinFile();
         if (customSkinFile != null && customSkinFile.exists()) {
-            File customFaceFile = getSkinFaceFile();
+            File customFaceFile = getCustomSkinFaceFile();
             if (mFaceCache == null && customFaceFile.exists()) {
                 mFaceCache = BitmapFactory.decodeFile(customFaceFile.getAbsolutePath());
             }
@@ -156,6 +156,11 @@ public class Account {
     private File getCustomSkinFile() {
         if (mSaveLocation == null) return null;
         return new File(mSaveLocation.getParentFile(), mSaveLocation.getName() + ".skin.png");
+    }
+
+    private File getCustomSkinFaceFile() {
+        if (mSaveLocation == null) return null;
+        return new File(mSaveLocation.getParentFile(), mSaveLocation.getName() + ".skin-face.webp");
     }
 
     private File getSkinFaceFile() {
